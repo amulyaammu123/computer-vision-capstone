@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis History{% endblock %}
+
+{% block content %}
+<div class="row align-items-center mb-4">
+    <div class="col-md-8">
+        <h2 class="fw-bold text-dark mb-1">
+            <i class="fa-solid fa-clock-rotate-left text-success me-2"></i>Pathology Analysis Archive
+        </h2>
+        <p class="text-secondary mb-0">Browse and inspect historical plant diagnoses, severity records, and generated advisory reports.</p>
+    </div>
+    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+        <a href="{{ url_for('detection') }}" class="btn btn-success rounded-pill px-4">
+            <i class="fa-solid fa-camera-retro me-2"></i>New Diagnosis
+        </a>
+    </div>
+</div>
+
+<!-- Search & Filtering Toolbar -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-3">
+        <div class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-search text-muted"></i></span>
+                    <input type="text" id="historySearchInput" class="form-control border-start-0 ps-0" placeholder="Search by disease name or crop...">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select id="severityFilter" class="form-select">
+                    <option value="all">All Severity Levels</option>
+                    <option value="Healthy">Healthy</option>
+                    <option value="Mild">Mild (&lt;10%)</option>
+                    <option value="Moderate">Moderate (10-30%)</option>
+                    <option value="Severe">Severe (&gt;30%)</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select id="cropFilter" class="form-select">
+                    <option value="all">All Crops</option>
+                    <option value="Tomato">Tomato</option>
+                    <option value="Potato">Potato</option>
+                    <option value="Pepper">Pepper</option>
+                </select>
+            </div>
+            <div class="col-md-1 text-end">
+                <button class="btn btn-outline-secondary w-100" id="resetFiltersBtn" title="Reset Filters">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- History Records Table -->
+<div class="agro-card">
+    <div class="agro-card-header">
+        <h5 class="agro-card-title">
+            <i class="fa-solid fa-database text-success"></i> Recorded Specimen Scans
+        </h5>
+        <span class="badge bg-light text-secondary border" id="recordCountBadge">{{ records|length }} Records</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="historyTable">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">ID</th>
+                        <th>Specimen</th>
+                        <th>Crop & Diagnosis</th>
+                        <th>Confidence</th>
+                        <th>Severity (%)</th>
+                        <th>Severity Level</th>
+                        <th>Source</th>
+                        <th>Timestamp</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if records and records|length > 0 %}
+                        {% for r in records %}
+                            <tr class="history-row" 
+                                data-disease="{{ r.predicted_disease | lower }}" 
+                                data-crop="{{ r.crop_type | lower }}" 
+                                data-severity="{{ r.severity_level }}">
+                                <td class="ps-4 font-monospace text-muted">#{{ "%04d"|format(r.id) }}</td>
+                                <td>
+                                    <img src="{{ url_for('static', filename=r.original_image_path) }}" 
+                                         alt="Leaf preview" 
+                                         class="rounded border" 
+                                         style="width: 46px; height: 46px; object-fit: cover;">
+                                </td>
+                                <td>
+                                    <strong class="text-dark">{{ r.predicted_disease | replace('___', ' - ') | replace('_', ' ') }}</strong>
+                                    <div class="text-muted small">{{ r.crop_type }}</div>
+                                </td>
+                                <td>
+                                    <span class="fw-semibold">{{ "%.1f"|format(r.confidence) }}%</span>
+                                </td>
+                                <td>
+                                    <span class="fw-bold">{{ "%.1f"|format(r.severity_pct) }}%</span>
+                                </td>
+                                <td>
+                                    {% if r.severity_level == 'Healthy' %}
+                                        <span class="badge badge-sev-healthy px-3 py-1 rounded-pill">Healthy</span>
+                                    {% elif 'Mild' in r.severity_level %}
+                                        <span class="badge badge-sev-mild px-3 py-1 rounded-pill">Mild</span>
+                                    {% elif 'Moderate' in r.severity_level %}
+                                        <span class="badge badge-sev-moderate px-3 py-1 rounded-pill">Moderate</span>
+                                    {% else %}
+                                        <span class="badge badge-sev-severe px-3 py-1 rounded-pill">Severe</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if r.source == 'webcam' %}
+                                        <span class="badge bg-dark"><i class="fa-solid fa-video me-1"></i>Webcam</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary"><i class="fa-solid fa-upload me-1"></i>Upload</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-secondary small">{{ r.timestamp }}</td>
+                                <td class="text-end pe-4">
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{{ url_for('results', analysis_id=r.id) }}" class="btn btn-outline-success" title="View Full Report">
+                                            <i class="fa-solid fa-file-lines"></i>
+                                        </a>
+                                        <form method="POST" action="{{ url_for('delete_history_item', analysis_id=r.id) }}" 
+                                              onsubmit="return confirm('Are you sure you want to delete scan #{{ r.id }}?');" class="d-inline">
+                                            <button type="submit" class="btn btn-outline-danger" title="Delete Record">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr id="emptyRow">
+                            <td colspan="9" class="text-center py-5 text-muted">
+                                <i class="fa-solid fa-inbox fs-2 mb-2 d-block"></i>
+                                No analysis records saved in the database yet.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Live table filtering by search text, severity, and crop
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('historySearchInput');
+        const severityFilter = document.getElementById('severityFilter');
+        const cropFilter = document.getElementById('cropFilter');
+        const resetBtn = document.getElementById('resetFiltersBtn');
+        const rows = document.querySelectorAll('.history-row');
+        const countBadge = document.getElementById('recordCountBadge');
+
+        function applyFilters() {
+            const query = searchInput.value.toLowerCase().trim();
+            const selectedSev = severityFilter.value;
+            const selectedCrop = cropFilter.value.toLowerCase();
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const disease = row.getAttribute('data-disease') || '';
+                const crop = row.getAttribute('data-crop') || '';
+                const severity = row.getAttribute('data-severity') || '';
+
+                const matchesQuery = query === '' || disease.includes(query) || crop.includes(query);
+                const matchesSev = selectedSev === 'all' || severity.includes(selectedSev);
+                const matchesCrop = selectedCrop === 'all' || crop.includes(selectedCrop);
+
+                if (matchesQuery && matchesSev && matchesCrop) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            if (countBadge) {
+                countBadge.innerText = `${visibleCount} Records Shown`;
+            }
+        }
+
+        if (searchInput) searchInput.addEventListener('input', applyFilters);
+        if (severityFilter) severityFilter.addEventListener('change', applyFilters);
+        if (cropFilter) cropFilter.addEventListener('change', applyFilters);
+
+        if (resetBtn) {
+            resetBtn.addEventListener('click', function() {
+                searchInput.value = '';
+                severityFilter.value = 'all';
+                cropFilter.value = 'all';
+                applyFilters();
+            });
+        }
+    });
+</script>
+{% endblock %}
+

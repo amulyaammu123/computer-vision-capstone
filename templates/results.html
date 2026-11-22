@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% block title %}Diagnostic Report #{{ analysis.id }}{% endblock %}
+
+{% block content %}
+<!-- Top Header & Action Controls -->
+<div class="d-flex justify-content-between align-items-center mb-4 no-print">
+    <div>
+        <a href="{{ url_for('history') }}" class="btn btn-outline-secondary btn-sm mb-2">
+            <i class="fa-solid fa-arrow-left me-1"></i>Back to History
+        </a>
+        <h2 class="fw-bold text-dark mb-0">
+            <i class="fa-solid fa-file-medical text-success me-2"></i>Leaf Pathology Diagnostic Report
+        </h2>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('detection') }}" class="btn btn-outline-success">
+            <i class="fa-solid fa-camera-retro me-1"></i>New Scan
+        </a>
+        <button onclick="window.print()" class="btn btn-success">
+            <i class="fa-solid fa-print me-1"></i>Print / Save PDF
+        </button>
+    </div>
+</div>
+
+<!-- Print Report Container -->
+<div class="card shadow-sm border-0 mb-4">
+    <!-- Header Banner -->
+    <div class="card-header bg-success text-white p-4">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="badge bg-white text-success fw-bold">Case #{{ "%05d"|format(analysis.id) }}</span>
+                    <span class="badge bg-success border border-white text-white">{{ analysis.source | upper }}</span>
+                    <span class="text-white-50 small">{{ analysis.timestamp }}</span>
+                </div>
+                <h3 class="fw-bold mb-1">{{ analysis.predicted_disease | replace('___', ' - ') | replace('_', ' ') }}</h3>
+                <p class="mb-0 text-white-50">
+                    Host Crop: <strong>{{ analysis.crop_type }}</strong> &nbsp;|&nbsp; 
+                    Pathogen: <em>{{ treatment.scientific_name }}</em> ({{ treatment.pathogen_type }})
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <div class="display-6 fw-bold">
+                    {{ "%.1f"|format(analysis.severity_pct) }}%
+                </div>
+                <div class="text-white-50 small text-uppercase fw-semibold">Infection Severity</div>
+                {% if analysis.severity_level == 'Healthy' %}
+                    <span class="badge bg-light text-success fs-6 px-3 py-1 mt-1 rounded-pill">Healthy</span>
+                {% elif 'Mild' in analysis.severity_level %}
+                    <span class="badge bg-warning text-dark fs-6 px-3 py-1 mt-1 rounded-pill">Mild Infection</span>
+                {% elif 'Moderate' in analysis.severity_level %}
+                    <span class="badge bg-orange text-white fs-6 px-3 py-1 mt-1 rounded-pill" style="background-color: #f97316;">Moderate Infection</span>
+                {% else %}
+                    <span class="badge bg-danger text-white fs-6 px-3 py-1 mt-1 rounded-pill">Severe Infection</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="card-body p-4">
+        <!-- Diagnostic Overview Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="p-3 border rounded bg-light">
+                    <span class="text-muted small text-uppercase d-block fw-semibold">Classification Model</span>
+                    <strong class="text-dark">PlantVillage CNN</strong>
+                    <div class="text-success small fw-semibold mt-1">
+                        <i class="fa-solid fa-check-circle me-1"></i>Confidence: {{ "%.1f"|format(analysis.confidence) }}%
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-3 border rounded bg-light">
+                    <span class="text-muted small text-uppercase d-block fw-semibold">Total Leaf Area</span>
+                    <strong class="text-dark">{{ "{:,}".format(analysis.total_leaf_pixels) }} px</strong>
+                    <div class="text-muted small mt-1">Otsu/ExG Segmented</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-3 border rounded bg-light">
+                    <span class="text-muted small text-uppercase d-block fw-semibold">Infected Lesion Area</span>
+                    <strong class="text-danger">{{ "{:,}".format(analysis.infected_pixels) }} px</strong>
+                    <div class="text-muted small mt-1">Chromatic Shift Mask</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-3 border rounded bg-light">
+                    <span class="text-muted small text-uppercase d-block fw-semibold">Inference Latency</span>
+                    <strong class="text-primary">{{ "%.1f"|format(analysis.processing_time_ms) }} ms</strong>
+                    <div class="text-muted small mt-1">End-to-End Pipeline</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4-Image Computer Vision Evidence Section -->
+        <h5 class="fw-bold text-dark border-bottom pb-2 mb-3">
+            <i class="fa-solid fa-images text-success me-2"></i>Computer Vision Segmentation & Localization Evidence
+        </h5>
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="image-preview-card">
+                    <img src="{{ url_for('static', filename=analysis.original_image_path) }}" alt="Original Leaf Specimen">
+                    <div class="caption">1. Original Leaf</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="image-preview-card">
+                    <img src="{{ url_for('static', filename=analysis.processed_image_path) }}" alt="Preprocessed Leaf">
+                    <div class="caption">2. Preprocessed (224x224)</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="image-preview-card">
+                    <img src="{{ url_for('static', filename=analysis.segmented_image_path) }}" alt="Leaf Boundary Segmentation">
+                    <div class="caption">3. Leaf Segmented</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="image-preview-card">
+                    <img src="{{ url_for('static', filename=analysis.localized_image_path) }}" alt="Disease Localization Overlay">
+                    <div class="caption text-danger fw-bold">4. Lesions Highlighted</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Severity Formula Mathematical Explanation -->
+        <div class="p-3 bg-light rounded border mb-4">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <span class="fw-bold text-dark d-block mb-1">
+                        <i class="fa-solid fa-calculator text-success me-1"></i> Severity Calculation Methodology
+                    </span>
+                    <p class="text-secondary small mb-0">
+                        Infection percentage is determined by separating leaf tissue from the background, localizing necrotic/chlorotic regions via HSV and CIE L*a*b* color analysis, and computing the pixel ratio:
+                    </p>
+                </div>
+                <div class="col-md-4 text-md-end mt-2 mt-md-0 font-monospace">
+                    <div class="p-2 bg-white border rounded text-center">
+                        <strong class="text-success">Severity (%) = ({{ analysis.infected_pixels }} / {{ analysis.total_leaf_pixels }}) &times; 100 = {{ "%.2f"|format(analysis.severity_pct) }}%</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Treatment and Agronomic Advisory Section -->
+        <h5 class="fw-bold text-dark border-bottom pb-2 mb-3">
+            <i class="fa-solid fa-notes-medical text-success me-2"></i>Agronomic Advisory & Treatment Recommendation Plan
+        </h5>
+
+        <div class="row g-4 mb-4">
+            <!-- Left Column: Symptoms & Causes -->
+            <div class="col-md-6">
+                <!-- Symptoms -->
+                <div class="card border-0 bg-light p-3 mb-3">
+                    <h6 class="fw-bold text-dark mb-2">
+                        <i class="fa-solid fa-magnifying-glass text-warning me-2"></i>Observable Symptoms
+                    </h6>
+                    <p class="text-secondary small mb-0">
+                        {{ treatment.symptoms }}
+                    </p>
+                </div>
+
+                <!-- Causes -->
+                <div class="card border-0 bg-light p-3">
+                    <h6 class="fw-bold text-dark mb-2">
+                        <i class="fa-solid fa-cloud-rain text-primary me-2"></i>Etiology & Conducive Factors
+                    </h6>
+                    <p class="text-secondary small mb-0">
+                        {{ treatment.causes }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right Column: Immediate Severity Action & General Guidance -->
+            <div class="col-md-6">
+                <!-- Severity Specific Action -->
+                <div class="card border-warning bg-warning bg-opacity-10 p-3 mb-3">
+                    <h6 class="fw-bold text-warning-emphasis mb-2">
+                        <i class="fa-solid fa-bolt text-warning me-2"></i>Action for Current Severity Tier ({{ analysis.severity_level }})
+                    </h6>
+                    <p class="text-dark small mb-0">
+                        {% if 'Mild' in analysis.severity_level %}
+                            {{ treatment.severity_actions.get('Mild (<10%)', 'Prune infected foliage and apply protective organic sprays.') }}
+                        {% elif 'Moderate' in analysis.severity_level %}
+                            {{ treatment.severity_actions.get('Moderate (10-30%)', 'Apply registered protective fungicide/bactericide and increase plant spacing.') }}
+                        {% elif 'Severe' in analysis.severity_level %}
+                            {{ treatment.severity_actions.get('Severe (>30%)', 'Isolate heavily infected plants and apply systemic curative treatments.') }}
+                        {% else %}
+                            Foliage appears healthy and pathogen-free. Continue regular monitoring and clean cultural management.
+                        {% endif %}
+                    </p>
+                </div>
+
+                <!-- General Guidance -->
+                <div class="card border-0 bg-light p-3">
+                    <h6 class="fw-bold text-dark mb-2">
+                        <i class="fa-solid fa-prescription-bottle-medical text-success me-2"></i>General Chemical & Biological Control
+                    </h6>
+                    <p class="text-secondary small mb-0">
+                        {{ treatment.general_treatment_guidance }}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Management Practices and Preventive Measures -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <div class="card border-0 bg-light p-3 h-100">
+                    <h6 class="fw-bold text-success mb-2">
+                        <i class="fa-solid fa-list-check me-2"></i>Cultural Management Practices
+                    </h6>
+                    <ul class="text-secondary small mb-0 ps-3">
+                        {% for item in treatment.management_practices %}
+                            <li class="mb-1">{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-0 bg-light p-3 h-100">
+                    <h6 class="fw-bold text-success mb-2">
+                        <i class="fa-solid fa-shield-virus me-2"></i>Long-Term Preventive Measures
+                    </h6>
+                    <ul class="text-secondary small mb-0 ps-3">
+                        {% for item in treatment.preventive_measures %}
+                            <li class="mb-1">{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Agronomic Legal Disclaimer -->
+        <div class="alert alert-warning border-warning d-flex align-items-center gap-3 mb-0 py-2">
+            <i class="fa-solid fa-triangle-exclamation text-warning fs-4"></i>
+            <div class="small">
+                <strong>Agricultural Compliance Notice:</strong> {{ treatment.disclaimer }}
+                Dosages, application timings, and target pest registrations vary by region and jurisdiction.
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

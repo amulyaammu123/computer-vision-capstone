@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+
+{% block title %}Disease Detection & Severity Estimation{% endblock %}
+
+{% block content %}
+<div class="row align-items-center mb-4">
+    <div class="col-md-8">
+        <h2 class="fw-bold text-dark mb-1">
+            <i class="fa-solid fa-camera-retro text-success me-2"></i>Leaf Disease Diagnostic Center
+        </h2>
+        <p class="text-secondary mb-0">Upload a leaf specimen or stream real-time webcam video to classify crop diseases and calculate severity.</p>
+    </div>
+    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+        <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#thresholdSettings">
+            <i class="fa-solid fa-sliders me-1"></i>Severity Thresholds
+        </button>
+    </div>
+</div>
+
+<!-- Collapsible Severity Thresholds Config -->
+<div class="collapse mb-4" id="thresholdSettings">
+    <div class="card card-body bg-light border p-3">
+        <div class="row align-items-center">
+            <div class="col-md-6 mb-2 mb-md-0">
+                <label class="form-label fw-semibold small mb-1">
+                    Mild Severity Ceiling: <span id="mildVal" class="text-warning fw-bold">10%</span>
+                </label>
+                <input type="range" class="form-range" id="thresholdMild" min="3" max="20" value="10" 
+                       oninput="document.getElementById('mildVal').innerText = this.value + '%'">
+                <div class="form-text small">Leaves with infection &lt; threshold are categorized as Mild.</div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold small mb-1">
+                    Moderate Severity Ceiling: <span id="modVal" class="text-danger fw-bold">30%</span>
+                </label>
+                <input type="range" class="form-range" id="thresholdMod" min="15" max="50" value="30" 
+                       oninput="document.getElementById('modVal').innerText = this.value + '%'">
+                <div class="form-text small">Leaves with infection above this threshold are categorized as Severe.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- LEFT COLUMN: Acquisition Controls (Upload & Webcam) -->
+    <div class="col-lg-6">
+        <div class="agro-card">
+            <div class="agro-card-header p-2">
+                <ul class="nav nav-pills nav-fill w-100" id="acquisitionTab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active fw-semibold" id="upload-tab" data-bs-toggle="pill" 
+                                data-bs-target="#tab-upload" type="button" role="tab">
+                            <i class="fa-solid fa-file-arrow-up me-2"></i>Option A: Upload Image
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-semibold" id="webcam-tab" data-bs-toggle="pill" 
+                                data-bs-target="#tab-webcam" type="button" role="tab">
+                            <i class="fa-solid fa-video me-2"></i>Option B: Webcam Capture
+                        </button>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="card-body p-4">
+                <div class="tab-content" id="acquisitionTabContent">
+                    
+                    <!-- TAB 1: FILE UPLOAD -->
+                    <div class="tab-pane fade show active" id="tab-upload" role="tabpanel">
+                        <form id="uploadForm" enctype="multipart/form-data">
+                            <!-- Drag and drop zone -->
+                            <div class="dropzone-box" id="dropzone" onclick="document.getElementById('fileInput').click()">
+                                <i class="fa-solid fa-cloud-arrow-up dropzone-icon"></i>
+                                <h6 class="fw-bold mb-1">Click or drag & drop leaf image here</h6>
+                                <p class="text-muted small mb-2">Supports high-res JPG, JPEG, and PNG formats</p>
+                                <span class="badge bg-light text-secondary border px-3 py-1">Max 16 MB</span>
+                                <input type="file" id="fileInput" name="image" accept=".jpg,.jpeg,.png,image/jpeg,image/png" style="display: none;">
+                            </div>
+
+                            <!-- Upload Preview Container -->
+                            <div id="uploadPreviewContainer" class="mt-3 text-center d-none">
+                                <div class="position-relative d-inline-block">
+                                    <img id="uploadPreviewImg" src="#" alt="Leaf Preview" 
+                                         class="img-fluid rounded border shadow-sm" style="max-height: 280px;">
+                                    <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-2 rounded-circle" 
+                                            id="removeImageBtn" title="Remove image">
+                                        <i class="fa-solid fa-times"></i>
+                                    </button>
+                                </div>
+                                <div class="mt-2 text-muted small" id="uploadFileInfo"></div>
+                            </div>
+
+                            <!-- Upload Analyze Button -->
+                            <div class="mt-3">
+                                <button type="submit" class="btn btn-success w-100 py-2 fw-semibold" id="btnAnalyzeUpload" disabled>
+                                    <i class="fa-solid fa-microscope me-2"></i>Analyze Leaf Specimen
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- TAB 2: WEBCAM CAPTURE -->
+                    <div class="tab-pane fade" id="tab-webcam" role="tabpanel">
+                        <div class="webcam-container mb-3" id="webcamWrapper">
+                            <video id="webcamVideo" autoplay playsinline muted></video>
+                            <canvas id="webcamCanvas" style="display: none;"></canvas>
+                            
+                            <div class="webcam-overlay-status" id="webcamStatusBadge">
+                                <span class="pulse-dot"></span>
+                                <span id="webcamStatusText">Camera Inactive</span>
+                            </div>
+
+                            <div class="position-absolute bottom-0 start-0 m-2 bg-dark bg-opacity-75 text-white px-2 py-1 rounded small" id="streamMetrics" style="display:none; font-size: 0.75rem;">
+                                FPS: <span id="fpsCounter">0</span> | Latency: <span id="latencyCounter">0ms</span>
+                            </div>
+                        </div>
+
+                        <!-- Camera Control Buttons -->
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <button type="button" class="btn btn-outline-success flex-fill" id="btnStartCamera">
+                                <i class="fa-solid fa-play me-1"></i>Start Camera
+                            </button>
+                            <button type="button" class="btn btn-success flex-fill" id="btnCaptureFrame" disabled>
+                                <i class="fa-solid fa-camera me-1"></i>Capture Image
+                            </button>
+                            <button type="button" class="btn btn-outline-danger flex-fill" id="btnStopCamera" disabled>
+                                <i class="fa-solid fa-stop me-1"></i>Stop Camera
+                            </button>
+                        </div>
+
+                        <!-- Real-Time Continuous Mode Switch -->
+                        <div class="p-3 bg-light rounded border">
+                            <div class="form-check form-switch mb-2">
+                                <input class="form-check-input" type="checkbox" id="realtimeToggle" disabled>
+                                <label class="form-check-label fw-semibold" for="realtimeToggle">
+                                    <i class="fa-solid fa-bolt text-warning me-1"></i>Continuous Real-Time Analysis
+                                </label>
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <label for="intervalSlider" class="form-label small text-muted mb-0 text-nowrap">
+                                    Interval: <span id="intervalVal" class="fw-bold text-dark">1000ms</span>
+                                </label>
+                                <input type="range" class="form-range" id="intervalSlider" min="500" max="3000" step="250" value="1000"
+                                       oninput="document.getElementById('intervalVal').innerText = this.value + 'ms'">
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Specimen Info & Guidance Notice -->
+        <div class="alert alert-info border-info d-flex align-items-start gap-2 py-2">
+            <i class="fa-solid fa-circle-info fs-5 mt-1 text-info"></i>
+            <div class="small">
+                <strong>Optimal Results Tip:</strong> Position the leaf centered under uniform lighting against a clean, neutral background for optimal OpenCV segmentation and HSV thresholding.
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT COLUMN: Real-Time Diagnostic Results -->
+    <div class="col-lg-6">
+        <!-- Results Card -->
+        <div class="agro-card">
+            <div class="agro-card-header">
+                <h5 class="agro-card-title">
+                    <i class="fa-solid fa-square-poll-vertical text-success"></i> Diagnostic Assessment
+                </h5>
+                <span class="badge bg-secondary" id="processingTimeBadge">Awaiting Input</span>
+            </div>
+
+            <div class="card-body p-4" id="resultsBody">
+                <!-- Initial Empty State -->
+                <div id="resultsPlaceholder" class="text-center py-5">
+                    <i class="fa-solid fa-leaf text-success opacity-50 fs-1 mb-3"></i>
+                    <h5 class="text-secondary">Ready for Analysis</h5>
+                    <p class="text-muted small">Upload an image or capture a webcam photo on the left to inspect disease prediction, infected region localization, and severity percentage.</p>
+                </div>
+
+                <!-- Active Results Content (Hidden Initially) -->
+                <div id="resultsContent" class="d-none">
+                    <!-- Disease & Pathogen Header -->
+                    <div class="p-3 rounded-3 mb-3" id="diseaseHeaderBanner" style="background-color: #f1f8f3;">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <span class="badge bg-success mb-1" id="resCropBadge">Tomato</span>
+                                <h4 class="fw-bold mb-1 text-dark" id="resDiseaseName">Early Blight</h4>
+                                <div class="text-muted small">
+                                    <i class="fa-solid fa-dna me-1"></i>Pathogen: <span id="resPathogen">Alternaria solani</span>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge fs-6 px-3 py-2 rounded-pill" id="resSeverityBadge">Mild</span>
+                                <div class="small text-muted mt-1" id="resConfidence">96.4% confidence</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Severity Meter & Metrics -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small fw-semibold mb-1">
+                            <span>Calculated Disease Severity:</span>
+                            <span id="resSeverityPct" class="fw-bold text-dark">0.0%</span>
+                        </div>
+                        <div class="severity-meter-bg mb-2">
+                            <div class="severity-meter-fill bg-success" id="severityMeterBar" style="width: 0%;"></div>
+                        </div>
+                        <div class="d-flex justify-content-between text-muted" style="font-size: 0.75rem;">
+                            <span>Healthy: 0%</span>
+                            <span>Mild: &lt;10%</span>
+                            <span>Moderate: 10-30%</span>
+                            <span>Severe: &gt;30%</span>
+                        </div>
+                    </div>
+
+                    <!-- Pixel Measurement Breakdown -->
+                    <div class="row g-2 mb-3 text-center" style="font-size: 0.8rem;">
+                        <div class="col-4">
+                            <div class="p-2 border rounded bg-light">
+                                <span class="text-muted d-block">Leaf Pixels</span>
+                                <strong id="resTotalPixels">0</strong>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-2 border rounded bg-light">
+                                <span class="text-muted d-block">Infected Pixels</span>
+                                <strong class="text-danger" id="resInfectedPixels">0</strong>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-2 border rounded bg-light">
+                                <span class="text-muted d-block">Severity Formula</span>
+                                <strong class="text-primary">(A<sub>inf</sub> / A<sub>leaf</sub>) &times; 100</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Side-by-Side Comparison -->
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <div class="image-preview-card">
+                                <img id="resOrigImg" src="#" alt="Original Leaf">
+                                <div class="caption">Original Specimen</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="image-preview-card">
+                                <img id="resLocImg" src="#" alt="Disease Localization">
+                                <div class="caption text-danger">Infected Region Overlay</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex gap-2 mb-3">
+                        <a id="btnFullReport" href="#" class="btn btn-success flex-fill">
+                            <i class="fa-solid fa-file-medical me-1"></i>Full Diagnosis & Treatment Report
+                        </a>
+                        <button class="btn btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#stagesCollapse">
+                            <i class="fa-solid fa-layer-group me-1"></i>Inspect 8 CV Stages
+                        </button>
+                    </div>
+
+                    <!-- Treatment Snapshot Box -->
+                    <div class="treatment-box">
+                        <h6 class="fw-bold text-success mb-2">
+                            <i class="fa-solid fa-prescription me-1"></i>Immediate Agronomic Recommendation
+                        </h6>
+                        <p class="small text-secondary mb-2" id="resTreatmentShort">
+                            Management guidelines will be displayed here.
+                        </p>
+                        <small class="text-muted fst-italic">
+                            * Verify with certified agricultural extension agents before field pesticide application.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Collapsible 8 Preprocessing Stages Gallery -->
+<div class="collapse mt-4" id="stagesCollapse">
+    <div class="agro-card">
+        <div class="agro-card-header">
+            <h5 class="agro-card-title">
+                <i class="fa-solid fa-microchip text-success"></i> OpenCV 8-Stage Image Preprocessing Pipeline
+            </h5>
+            <span class="badge bg-light text-secondary border">Computer Vision Breakdown</span>
+        </div>
+        <div class="card-body p-4">
+            <div class="row g-3" id="stagesContainer">
+                <div class="col-12 text-center text-muted py-3">
+                    Stages will be generated once an image is analyzed.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row align-items-center mb-4">
+    <div class="col-md-8">
+        <h2 class="fw-bold text-dark mb-1">
+            <i class="fa-solid fa-chart-line text-success me-2"></i>Plant Pathology Dashboard
+        </h2>
+        <p class="text-secondary mb-0">Real-time computer vision monitoring, classification distribution, and leaf severity analytics.</p>
+    </div>
+    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+        <a href="{{ url_for('detection') }}" class="btn btn-success px-4 py-2 shadow-sm rounded-pill">
+            <i class="fa-solid fa-camera-retro me-2"></i>Start Leaf Diagnosis
+        </a>
+    </div>
+</div>
+
+<!-- KPI Summary Cards -->
+<div class="row g-3 mb-4">
+    <!-- Total Scans -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card card-stat p-3">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-secondary fw-semibold small text-uppercase">Total Analysed</span>
+                    <h3 class="fw-bold my-1 text-dark" id="stat-total">{{ stats.total_analyzed }}</h3>
+                    <small class="text-muted"><i class="fa-solid fa-database me-1"></i>Leaves Logged</small>
+                </div>
+                <div class="stat-icon bg-emerald-light">
+                    <i class="fa-solid fa-leaf"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Healthy Leaves -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card card-stat p-3">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-secondary fw-semibold small text-uppercase">Healthy Leaves</span>
+                    <h3 class="fw-bold my-1 text-success" id="stat-healthy">{{ stats.healthy_count }}</h3>
+                    <small class="text-success"><i class="fa-solid fa-circle-check me-1"></i>Pathogen-Free</small>
+                </div>
+                <div class="stat-icon bg-emerald-light">
+                    <i class="fa-solid fa-shield-heart"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Diseased Leaves -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card card-stat p-3">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-secondary fw-semibold small text-uppercase">Diseased Leaves</span>
+                    <h3 class="fw-bold my-1 text-danger" id="stat-diseased">{{ stats.diseased_count }}</h3>
+                    <small class="text-danger"><i class="fa-solid fa-triangle-exclamation me-1"></i>Infections Found</small>
+                </div>
+                <div class="stat-icon bg-rose-light">
+                    <i class="fa-solid fa-virus"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Average Severity -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card card-stat p-3">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-secondary fw-semibold small text-uppercase">Avg Severity</span>
+                    <h3 class="fw-bold my-1 text-warning" id="stat-severity">{{ stats.avg_severity }}%</h3>
+                    <small class="text-muted"><i class="fa-solid fa-chart-pie me-1"></i>Lesion Surface Area</small>
+                </div>
+                <div class="stat-icon bg-amber-light">
+                    <i class="fa-solid fa-percent"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Interactive Analytics Charts -->
+<div class="row g-4 mb-4">
+    <!-- Disease Distribution Chart -->
+    <div class="col-lg-7">
+        <div class="agro-card h-100">
+            <div class="agro-card-header">
+                <h5 class="agro-card-title">
+                    <i class="fa-solid fa-chart-pie text-success"></i> Disease Class Distribution
+                </h5>
+                <span class="badge bg-light text-secondary border">Real-time DB</span>
+            </div>
+            <div class="card-body p-4">
+                {% if stats.total_analyzed > 0 %}
+                    <div style="height: 300px; position: relative;">
+                        <canvas id="diseaseDistributionChart"></canvas>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fa-solid fa-chart-pie text-muted fs-1 mb-3"></i>
+                        <h6 class="text-secondary">No leaf analyses recorded yet</h6>
+                        <p class="text-muted small">Analyze leaf images or use webcam capture to visualize distribution.</p>
+                        <a href="{{ url_for('detection') }}" class="btn btn-sm btn-outline-success">Run First Analysis</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Severity Level Breakdown -->
+    <div class="col-lg-5">
+        <div class="agro-card h-100">
+            <div class="agro-card-header">
+                <h5 class="agro-card-title">
+                    <i class="fa-solid fa-chart-simple text-success"></i> Severity Level Breakdown
+                </h5>
+                <span class="badge bg-light text-secondary border">Surface Ratio</span>
+            </div>
+            <div class="card-body p-4">
+                {% if stats.total_analyzed > 0 %}
+                    <div style="height: 300px; position: relative;">
+                        <canvas id="severityBreakdownChart"></canvas>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fa-solid fa-chart-simple text-muted fs-1 mb-3"></i>
+                        <h6 class="text-secondary">Severity tiers will appear here</h6>
+                        <p class="text-muted small">Healthy (&lt;0.5%), Mild (&lt;10%), Moderate (10-30%), Severe (&gt;30%)</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Analysis Table -->
+<div class="agro-card">
+    <div class="agro-card-header">
+        <h5 class="agro-card-title">
+            <i class="fa-solid fa-clock-rotate-left text-success"></i> Recent Analysis History
+        </h5>
+        <a href="{{ url_for('history') }}" class="btn btn-sm btn-outline-success">
+            View All History <i class="fa-solid fa-arrow-right ms-1"></i>
+        </a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Preview</th>
+                        <th>Crop & Disease</th>
+                        <th>Confidence</th>
+                        <th>Severity (%)</th>
+                        <th>Severity Level</th>
+                        <th>Source</th>
+                        <th>Timestamp</th>
+                        <th class="text-end pe-4">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if stats.recent_analyses and stats.recent_analyses|length > 0 %}
+                        {% for r in stats.recent_analyses %}
+                            <tr>
+                                <td class="ps-4">
+                                    <img src="{{ url_for('static', filename=r.original_image_path) }}" 
+                                         alt="Leaf preview" 
+                                         class="rounded border" 
+                                         style="width: 44px; height: 44px; object-fit: cover;">
+                                </td>
+                                <td>
+                                    <strong>{{ r.predicted_disease | replace('___', ' - ') | replace('_', ' ') }}</strong>
+                                    <div class="text-muted small">{{ r.crop_type }}</div>
+                                </td>
+                                <td>
+                                    <span class="fw-semibold text-dark">{{ "%.1f"|format(r.confidence) }}%</span>
+                                </td>
+                                <td>
+                                    <span class="fw-bold">{{ "%.1f"|format(r.severity_pct) }}%</span>
+                                </td>
+                                <td>
+                                    {% if r.severity_level == 'Healthy' %}
+                                        <span class="badge badge-sev-healthy px-3 py-2 rounded-pill">Healthy</span>
+                                    {% elif 'Mild' in r.severity_level %}
+                                        <span class="badge badge-sev-mild px-3 py-2 rounded-pill">Mild</span>
+                                    {% elif 'Moderate' in r.severity_level %}
+                                        <span class="badge badge-sev-moderate px-3 py-2 rounded-pill">Moderate</span>
+                                    {% else %}
+                                        <span class="badge badge-sev-severe px-3 py-2 rounded-pill">Severe</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if r.source == 'webcam' %}
+                                        <span class="badge bg-dark"><i class="fa-solid fa-video me-1"></i>Webcam</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary"><i class="fa-solid fa-upload me-1"></i>Upload</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-secondary small">{{ r.timestamp }}</td>
+                                <td class="text-end pe-4">
+                                    <a href="{{ url_for('results', analysis_id=r.id) }}" class="btn btn-sm btn-outline-success">
+                                        <i class="fa-solid fa-file-lines me-1"></i>Report
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center py-4 text-muted">
+                                <i class="fa-solid fa-inbox fs-3 mb-2 d-block"></i>
+                                No analyses found. Start by uploading a leaf image or opening the webcam.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Initialize Dashboard Charts if data exists
+    document.addEventListener('DOMContentLoaded', function() {
+        const diseaseDistData = {{ stats.disease_distribution | tojson | safe }};
+        const severityCounts = {{ stats.severity_counts | tojson | safe }};
+
+        // 1. Disease Distribution Doughnut Chart
+        const distCtx = document.getElementById('diseaseDistributionChart');
+        if (distCtx && Object.keys(diseaseDistData).length > 0) {
+            const labels = Object.keys(diseaseDistData).map(k => k.replace('___', ' - ').replace(/_/g, ' '));
+            const dataVals = Object.values(diseaseDistData);
+            new Chart(distCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: dataVals,
+                        backgroundColor: [
+                            '#2e7d32', '#388e3c', '#4caf50', '#81c784',
+                            '#e65100', '#f57c00', '#ff9800', '#ffb74d',
+                            '#b71c1c', '#c2185b'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+                    }
+                }
+            });
+        }
+
+        // 2. Severity Breakdown Bar Chart
+        const sevCtx = document.getElementById('severityBreakdownChart');
+        if (sevCtx && Object.keys(severityCounts).length > 0) {
+            new Chart(sevCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Healthy', 'Mild (<10%)', 'Moderate (10-30%)', 'Severe (>30%)'],
+                    datasets: [{
+                        label: 'Leaf Count',
+                        data: [
+                            severityCounts['Healthy'] || 0,
+                            severityCounts['Mild'] || 0,
+                            severityCounts['Moderate'] || 0,
+                            severityCounts['Severe'] || 0
+                        ],
+                        backgroundColor: ['#2e7d32', '#f59e0b', '#f97316', '#dc2626'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, ticks: { precision: 0 } }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}
+

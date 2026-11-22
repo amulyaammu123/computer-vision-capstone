@@ -1,0 +1,253 @@
+{
+  "Tomato___Early_blight": {
+    "display_name": "Tomato - Early Blight",
+    "crop": "Tomato",
+    "scientific_name": "Alternaria solani",
+    "pathogen_type": "Fungal",
+    "symptoms": "Dark brown to black necrotic lesions with characteristic concentric rings creating a 'target board' pattern, typically surrounded by a chlorotic yellow halo. Starts on older bottom leaves and moves upward.",
+    "causes": "Warm temperatures (24-29°C), high humidity, frequent rain or overhead sprinkler irrigation that splashes fungal spores from the soil onto lower foliage.",
+    "management_practices": [
+      "Prune and discard infected lower leaves immediately to stop upward progression.",
+      "Apply organic mulch (straw or plastic film) around the base to prevent soil splash onto foliage.",
+      "Implement drip irrigation or soaker hoses to keep leaves dry during watering.",
+      "Sterilize pruning shears between plants using a 70% isopropyl alcohol or 10% bleach solution."
+    ],
+    "preventive_measures": [
+      "Practice a 3-4 year crop rotation with non-solanaceous crops (e.g., legumes or corn).",
+      "Space plants at least 45-60 cm apart to ensure adequate canopy airflow and rapid drying.",
+      "Select certified disease-free seeds and blight-tolerant hybrid tomato cultivars."
+    ],
+    "general_treatment_guidance": "For mild infections, apply bio-fungicides like Bacillus subtilis or copper hydroxide sprays. In severe conditions, fungicides such as Chlorothalonil, Mancozeb, or Azoxystrobin may be applied according to labeled intervals. Always rotate fungicide FRAC groups to prevent fungal resistance.",
+    "severity_actions": {
+      "Mild (<10%)": "Prune infected lower leaflets, apply organic neem oil extract or copper-based preventative spray, and switch to basal watering.",
+      "Moderate (10-30%)": "Remove all symptomatic foliage, increase canopy ventilation, apply registered protective fungicides (e.g. Copper oxychloride or Chlorothalonil) every 7-10 days.",
+      "Severe (>30%)": "Severe systemic infection: Apply systemic curative fungicide, harvest mature unblemished fruit immediately, and prepare to destroy heavily infected plant residues after harvest."
+    },
+    "disclaimer": "Verify pesticide selection, dosage, and post-harvest intervals (PHI) with local agricultural extension officers and product labels."
+  },
+  "Tomato___Late_blight": {
+    "display_name": "Tomato - Late Blight",
+    "crop": "Tomato",
+    "scientific_name": "Phytophthora infestans",
+    "pathogen_type": "Oomycete (Water Mold)",
+    "symptoms": "Large, irregular water-soaked pale-green to dark brown lesions that expand rapidly. In moist weather, a delicate white downy fungal growth appears on the leaf undersides. Stems turn dark brown and greasy.",
+    "causes": "Cool, humid weather (15-22°C) with prolonged leaf wetness (>90% relative humidity, fog, or continuous rain). Spores are wind-borne over long distances.",
+    "management_practices": [
+      "Destroy and bag heavily infected plants immediately; do not compost blighted foliage.",
+      "Eliminate volunteer tomato and potato plants and nightshade weeds around field perimeters.",
+      "Avoid all overhead irrigation; water exclusively at the root base in morning hours."
+    ],
+    "preventive_measures": [
+      "Plant certified disease-free seedlings and resistant varieties (e.g., Mountain Magic, Defiant).",
+      "Monitor regional agricultural late blight forecast warning services.",
+      "Maintain wide plant spacing and staking to maximize sunlight penetration and airflow."
+    ],
+    "general_treatment_guidance": "Because late blight spreads aggressively within 48-72 hours, preventive protection with copper compounds or Chlorothalonil is vital. Systemic oomycete fungicides (e.g. Mefenoxam, Cyazofamid, or Dimethomorph) should be applied under regional advisory guidelines.",
+    "severity_actions": {
+      "Mild (<10%)": "Immediate intervention: remove affected leaves, apply preventive copper or Mancozeb spray, monitor daily for rapid flare-ups.",
+      "Moderate (10-30%)": "Apply targeted oomycete-specific fungicide spray (e.g. Mandipropamid or Cymoxanil tank mix), sanitize tools, inspect neighboring plants.",
+      "Severe (>30%)": "Critical epidemic stage: rogue out and incinerate heavily infected plants to safeguard neighboring fields."
+    },
+    "disclaimer": "Verify pesticide selection, dosage, and post-harvest intervals (PHI) with local agricultural extension officers and product labels."
+  },
+  "Tomato___Leaf_Mold": {
+    "display_name": "Tomato - Leaf Mold",
+    "crop": "Tomato",
+    "scientific_name": "Passalora fulva (syn. Fulvia fulva)",
+    "pathogen_type": "Fungal",
+    "symptoms": "Pale greenish-yellow chlorotic spots on upper leaf surfaces that lack distinct borders. The corresponding underside develops olive-green to velvety brown sporulating mold patches.",
+    "causes": "High relative humidity (above 85%) and moderate temperatures (20-25°C), most prevalent in poorly ventilated greenhouses and high tunnels.",
+    "management_practices": [
+      "Increase greenhouse ventilation by using horizontal airflow fans and venting ridge louvers.",
+      "Heat greenhouses slightly at sunset to lower relative humidity and prevent nighttime dew formation.",
+      "Prune lower suckers and dense canopy leaves to improve internal air movement."
+    ],
+    "preventive_measures": [
+      "Choose tomato varieties carrying Cf-resistance genes against Passalora fulva races.",
+      "Keep foliage dry by utilizing underground drip lines.",
+      "Disinfect greenhouse structural surfaces between cropping cycles."
+    ],
+    "general_treatment_guidance": "Bio-fungicides like Bacillus amyloliquefaciens provide organic suppression. Chemical controls include Copper octanoate, Difenoconazole, or Cyprodinil+Fludioxonil under high disease pressure.",
+    "severity_actions": {
+      "Mild (<10%)": "Increase ventilation, prune bottom canopy, reduce humidity below 80%.",
+      "Moderate (10-30%)": "Apply copper or bio-fungicide spray; maintain strict air circulation and canopy defoliation.",
+      "Severe (>30%)": "Apply registered curative fungicide; evaluate greenhouse climate management protocols."
+    },
+    "disclaimer": "Verify pesticide selection, dosage, and post-harvest intervals (PHI) with local agricultural extension officers and product labels."
+  },
+  "Tomato___Bacterial_spot": {
+    "display_name": "Tomato - Bacterial Spot",
+    "crop": "Tomato",
+    "scientific_name": "Xanthomonas perforans / euvesicatoria",
+    "pathogen_type": "Bacterial",
+    "symptoms": "Small (1-3 mm), dark brown to black circular lesions that appear greasy or water-soaked. Lesions may have yellow halos; leaf margins become ragged. Stems show dark elongated scabs.",
+    "causes": "Warm, wet conditions (24-30°C) with splashing rain or sprinkler irrigation. Enters leaves through natural stomata and insect or mechanical abrasions.",
+    "management_practices": [
+      "Never work in or prune wet tomato fields to avoid spreading bacterial slime across rows.",
+      "Decontaminate trellises, stakes, and tools with quaternary ammonium or 10% sodium hypochlorite.",
+      "Incorporate or deeply till crop residues after final harvest to speed bacterial breakdown."
+    ],
+    "preventive_measures": [
+      "Use hot-water treated or certified disease-free certified seeds (50°C for 25 minutes).",
+      "Rotate with non-host crops (brassicas, cucurbits, cereals) for at least two years.",
+      "Avoid fields previously infected with bacterial spot for 2-3 seasons."
+    ],
+    "general_treatment_guidance": "Bactericides combining copper hydroxide with Mancozeb (which releases active copper ions) are standard. Formulations containing bacteriophages (AgriPhage) or plant defense activators like Acibenzolar-S-methyl can be applied preventatively.",
+    "severity_actions": {
+      "Mild (<10%)": "Apply copper + mancozeb protective spray, discontinue overhead watering immediately.",
+      "Moderate (10-30%)": "Implement scheduled bactericide spray program, avoid equipment transit in morning dew.",
+      "Severe (>30%)": "Crop damage is severe; focus on protecting younger expanding fruit and sanitize field."
+    },
+    "disclaimer": "Verify pesticide selection, dosage, and post-harvest intervals (PHI) with local agricultural extension officers and product labels."
+  },
+  "Tomato___healthy": {
+    "display_name": "Tomato - Healthy Leaf",
+    "crop": "Tomato",
+    "scientific_name": "Solanum lycopersicum",
+    "pathogen_type": "None",
+    "symptoms": "Vibrant green foliage with uniform chlorophyll distribution, intact leaf margins, healthy venation, and no evidence of necrotic spotting, chlorosis, or fungal mycelium.",
+    "causes": "Optimal agronomic care, balanced nitrogen-phosphorus-potassium (NPK) nutrition, and proper moisture management.",
+    "management_practices": [
+      "Maintain consistent soil moisture levels through regulated drip irrigation.",
+      "Continue balanced fertigation according to crop growth phase (vegetative vs fruit set).",
+      "Scout canopies weekly for early signs of aphids, whiteflies, or foliar spotting."
+    ],
+    "preventive_measures": [
+      "Apply protective neem oil or bio-stimulants periodically to boost plant defense enzymes.",
+      "Mulch soil around plants to preserve moisture and suppress weeds.",
+      "Ensure proper trellising to keep stems and leaves elevated above the soil line."
+    ],
+    "general_treatment_guidance": "No chemical or curative treatment required. Continue routine preventative cultural practices and pest monitoring.",
+    "severity_actions": {
+      "Healthy (0%)": "Plant is vigorous and disease-free. Continue routine irrigation and nutrient maintenance.",
+      "Mild (<10%)": "N/A - Healthy",
+      "Moderate (10-30%)": "N/A - Healthy",
+      "Severe (>30%)": "N/A - Healthy"
+    },
+    "disclaimer": "Maintain regular scouting and diagnostic monitoring to sustain optimal plant health."
+  },
+  "Potato___Early_blight": {
+    "display_name": "Potato - Early Blight",
+    "crop": "Potato",
+    "scientific_name": "Alternaria solani",
+    "pathogen_type": "Fungal",
+    "symptoms": "Brown to black angular lesions with concentric ridges creating target-board appearance, bordered by chlorotic tissue. Causes premature leaf senescence and yield reduction.",
+    "causes": "Alternating periods of dry and wet weather, plant nitrogen deficiency, senescence stress, and overhead irrigation.",
+    "management_practices": [
+      "Maintain optimum crop nutrition, particularly adequate nitrogen and potassium levels.",
+      "Avoid injuring vines during hilling and cultivation operations.",
+      "Allow potato vines to fully desiccate before tuber harvest to avoid spore transfer to tubers."
+    ],
+    "preventive_measures": [
+      "Plant certified disease-free seed tubers.",
+      "Implement a 3-year crop rotation out of the Solanaceae family.",
+      "Destroy potato cull piles in early spring to eliminate overwintering inoculum."
+    ],
+    "general_treatment_guidance": "Preventative protectants include Chlorothalonil and Mancozeb. Curative and translaminar fungicides include Boscalid, Fluopyram, or Azoxystrobin applied based on regional blight indices.",
+    "severity_actions": {
+      "Mild (<10%)": "Apply protective fungicide, ensure adequate nitrogen fertility, regulate irrigation.",
+      "Moderate (10-30%)": "Apply dual-action systemic and contact fungicide, scout canopy weekly.",
+      "Severe (>30%)": "Defoliate severely infected dying vines before harvest to protect tuber skins."
+    },
+    "disclaimer": "Verify pesticide selection, dosage, and post-harvest intervals (PHI) with local agricultural extension officers and product labels."
+  },
+  "Potato___Late_blight": {
+    "display_name": "Potato - Late Blight",
+    "crop": "Potato",
+    "scientific_name": "Phytophthora infestans",
+    "pathogen_type": "Oomycete",
+    "symptoms": "Water-soaked dark lesions spreading rapidly across foliage. Fluffy white sporulation appears under damp conditions on lower leaf surface. Tubers develop dry, reddish-brown granular rot.",
+    "causes": "Cool, wet conditions (10-20°C, >90% humidity) coinciding with canopy closure.",
+    "management_practices": [
+      "Destroy and bury all volunteer potatoes and cull piles before planting season.",
+      "Ensure hills have at least 5-8 cm of clean soil cover over developing tubers to prevent wash-in of spores.",
+      "Kill vines chemically or mechanically 2-3 weeks prior to harvest."
+    ],
+    "preventive_measures": [
+      "Use certified seed with zero late blight tolerance.",
+      "Apply protective fungicides prior to canopy closure.",
+      "Utilize blight warning decision support systems (DSS)."
+    ],
+    "general_treatment_guidance": "Immediate application of targeted oomyceticides such as Fluopicolide, Dimethomorph, Propamocarb, or Cymoxanil tank-mixed with protectants. Destroy heavily blighted localized patches.",
+    "severity_actions": {
+      "Mild (<10%)": "Immediate full-field application of oomyceticide; stop all overhead watering.",
+      "Moderate (10-30%)": "Intensive systemic fungicide schedule; check tubers for subterranean infection.",
+      "Severe (>30%)": "Burn down vines with harvest aid desiccant to prevent tuber epidemic."
+    },
+    "disclaimer": "Verify pesticide selection, dosage, and post-harvest intervals (PHI) with local agricultural extension officers and product labels."
+  },
+  "Potato___healthy": {
+    "display_name": "Potato - Healthy Leaf",
+    "crop": "Potato",
+    "scientific_name": "Solanum tuberosum",
+    "pathogen_type": "None",
+    "symptoms": "Lush, deep-green foliage without lesions, necrotic rims, curling, or chlorotic mottling.",
+    "causes": "Balanced fertility, proper soil aeration, timely irrigation, and disease-free seed stock.",
+    "management_practices": [
+      "Maintain adequate soil moisture during tuber initiation and bulking stages.",
+      "Hill up soil around stems to prevent greening of tubers and pest infestation."
+    ],
+    "preventive_measures": [
+      "Scout field twice weekly for early signs of Colorado potato beetle or blight.",
+      "Ensure clean field hygiene and avoid equipment contamination."
+    ],
+    "general_treatment_guidance": "No chemical treatment needed. Maintain optimal fertilization and weed management.",
+    "severity_actions": {
+      "Healthy (0%)": "Crop is healthy and thriving. Maintain standard agronomic scheduling.",
+      "Mild (<10%)": "N/A - Healthy",
+      "Moderate (10-30%)": "N/A - Healthy",
+      "Severe (>30%)": "N/A - Healthy"
+    },
+    "disclaimer": "Regular crop monitoring ensures high yields and early disease detection."
+  },
+  "Pepper__bell___Bacterial_spot": {
+    "display_name": "Pepper - Bacterial Spot",
+    "crop": "Bell Pepper",
+    "scientific_name": "Xanthomonas campestris pv. vesicatoria",
+    "pathogen_type": "Bacterial",
+    "symptoms": "Small, water-soaked, dark green to brown spots on leaves that become slightly raised on the lower surface. Causes widespread defoliation, leaving fruit vulnerable to sunscald.",
+    "causes": "High temperatures (24-30°C) with persistent rains, morning fog, or overhead sprinklers.",
+    "management_practices": [
+      "Remove diseased plant debris immediately after harvest.",
+      "Mulch beds to reduce water splashing from soil.",
+      "Avoid handling pepper plants when wet with morning dew or rain."
+    ],
+    "preventive_measures": [
+      "Select resistant pepper cultivars with bacterial spot resistance races 1-10.",
+      "Use certified pathogen-free seeds treated with hot water or sodium hypochlorite.",
+      "Implement a 2-3 year crop rotation without solanaceous crops."
+    ],
+    "general_treatment_guidance": "Preventive sprays of fixed copper bactericides mixed with Mancozeb. Plant defense activators like Actigard (Acibenzolar-S-methyl) help induce systemic acquired resistance (SAR).",
+    "severity_actions": {
+      "Mild (<10%)": "Apply fixed copper + mancozeb; switch to drip irrigation; prune lower infected leaves.",
+      "Moderate (10-30%)": "Apply weekly protective bactericide sprays; shield exposed fruit from sunscald.",
+      "Severe (>30%)": "Extensive leaf loss; protect remaining harvestable fruit and sanitize field tools."
+    },
+    "disclaimer": "Verify pesticide selection, dosage, and post-harvest intervals (PHI) with local agricultural extension officers and product labels."
+  },
+  "Pepper__bell___healthy": {
+    "display_name": "Pepper - Healthy Leaf",
+    "crop": "Bell Pepper",
+    "scientific_name": "Capsicum annuum",
+    "pathogen_type": "None",
+    "symptoms": "Smooth, glossy, deep green leaves with vibrant turgidity and no spotting, distortion, or chlorosis.",
+    "causes": "Healthy soil conditions, balanced nitrogen and calcium nutrition, and controlled irrigation.",
+    "management_practices": [
+      "Provide consistent irrigation to prevent blossom end rot and stress.",
+      "Apply balanced organic or mineral fertilizer based on soil tests."
+    ],
+    "preventive_measures": [
+      "Monitor for thrips, aphids, and mites that could vector viral pathogens.",
+      "Maintain adequate plant spacing for ventilation."
+    ],
+    "general_treatment_guidance": "No treatment required. Maintain current agronomic schedule.",
+    "severity_actions": {
+      "Healthy (0%)": "Crop is healthy and free of disease symptoms.",
+      "Mild (<10%)": "N/A - Healthy",
+      "Moderate (10-30%)": "N/A - Healthy",
+      "Severe (>30%)": "N/A - Healthy"
+    },
+    "disclaimer": "Regular field scouting safeguards sustained agricultural productivity."
+  }
+}
+

@@ -1,0 +1,273 @@
+{
+  "model_name": "PlantDisease_CustomCNN",
+  "accuracy": 66.0,
+  "precision": 70.92,
+  "recall": 66.0,
+  "f1_score": 63.39,
+  "svm_accuracy": 66.0,
+  "history": {
+    "train_loss": [
+      2.1558,
+      1.7598,
+      1.4818,
+      1.281,
+      1.1681,
+      1.0571,
+      0.9646,
+      0.8757,
+      0.8625,
+      0.8024
+    ],
+    "train_acc": [
+      21.0,
+      33.5,
+      36.0,
+      45.25,
+      48.5,
+      54.5,
+      55.25,
+      62.25,
+      60.25,
+      65.25
+    ],
+    "val_loss": [
+      1.9575,
+      1.5227,
+      1.1622,
+      1.0585,
+      1.0192,
+      0.8824,
+      0.7659,
+      0.7397,
+      0.6987,
+      0.6235
+    ],
+    "val_acc": [
+      20.0,
+      38.0,
+      61.0,
+      62.0,
+      56.0,
+      58.0,
+      73.0,
+      65.0,
+      64.0,
+      72.0
+    ]
+  },
+  "confusion_matrix": [
+    [
+      10,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      10,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      6,
+      0,
+      0,
+      0,
+      4,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      3,
+      0,
+      7,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      8,
+      0
+    ],
+    [
+      5,
+      0,
+      0,
+      0,
+      0,
+      5,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      3,
+      0,
+      0,
+      0,
+      7,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      5,
+      0,
+      3,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      3,
+      0,
+      0,
+      0,
+      7,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      10
+    ]
+  ],
+  "class_names": [
+    "Pepper__bell___Bacterial_spot",
+    "Pepper__bell___healthy",
+    "Potato___Early_blight",
+    "Potato___healthy",
+    "Potato___Late_blight",
+    "Tomato___Bacterial_spot",
+    "Tomato___Early_blight",
+    "Tomato___healthy",
+    "Tomato___Late_blight",
+    "Tomato___Leaf_Mold"
+  ],
+  "class_report": {
+    "Pepper__bell___Bacterial_spot": {
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "f1-score": 0.8,
+      "support": 10.0
+    },
+    "Pepper__bell___healthy": {
+      "precision": 0.5555555555555556,
+      "recall": 1.0,
+      "f1-score": 0.7142857142857143,
+      "support": 10.0
+    },
+    "Potato___Early_blight": {
+      "precision": 0.6666666666666666,
+      "recall": 0.6,
+      "f1-score": 0.631578947368421,
+      "support": 10.0
+    },
+    "Potato___healthy": {
+      "precision": 0.7,
+      "recall": 0.7,
+      "f1-score": 0.7,
+      "support": 10.0
+    },
+    "Potato___Late_blight": {
+      "precision": 0.4,
+      "recall": 0.2,
+      "f1-score": 0.26666666666666666,
+      "support": 10.0
+    },
+    "Tomato___Bacterial_spot": {
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1-score": 0.6666666666666666,
+      "support": 10.0
+    },
+    "Tomato___Early_blight": {
+      "precision": 0.6363636363636364,
+      "recall": 0.7,
+      "f1-score": 0.6666666666666666,
+      "support": 10.0
+    },
+    "Tomato___healthy": {
+      "precision": 1.0,
+      "recall": 0.2,
+      "f1-score": 0.3333333333333333,
+      "support": 10.0
+    },
+    "Tomato___Late_blight": {
+      "precision": 0.4666666666666667,
+      "recall": 0.7,
+      "f1-score": 0.56,
+      "support": 10.0
+    },
+    "Tomato___Leaf_Mold": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 10.0
+    },
+    "accuracy": 0.66,
+    "macro avg": {
+      "precision": 0.7091919191919193,
+      "recall": 0.6599999999999999,
+      "f1-score": 0.6339197994987469,
+      "support": 100.0
+    },
+    "weighted avg": {
+      "precision": 0.7091919191919192,
+      "recall": 0.66,
+      "f1-score": 0.6339197994987469,
+      "support": 100.0
+    }
+  },
+  "dataset_summary": {
+    "train_samples": 400,
+    "val_samples": 100,
+    "test_samples": 100,
+    "num_classes": 10
+  }
+}
