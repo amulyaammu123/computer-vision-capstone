@@ -52,7 +52,15 @@ document.addEventListener('DOMContentLoaded', function () {
     const resOrigImg = document.getElementById('resOrigImg');
     const resLocImg = document.getElementById('resLocImg');
     const btnFullReport = document.getElementById('btnFullReport');
+    const btnBrowseTreatments = document.getElementById('btnBrowseTreatments');
+    const resSeverityActionBadge = document.getElementById('resSeverityActionBadge');
+    const resSeverityAction = document.getElementById('resSeverityAction');
+    const resSymptoms = document.getElementById('resSymptoms');
+    const resCauses = document.getElementById('resCauses');
+    const resManagementList = document.getElementById('resManagementList');
+    const resPreventiveList = document.getElementById('resPreventiveList');
     const resTreatmentShort = document.getElementById('resTreatmentShort');
+    const resDisclaimer = document.getElementById('resDisclaimer');
     const stagesContainer = document.getElementById('stagesContainer');
 
     // Global State
@@ -423,14 +431,60 @@ document.addEventListener('DOMContentLoaded', function () {
         if (resOrigImg && data.images.original) resOrigImg.src = data.images.original;
         if (resLocImg && data.images.localized) resLocImg.src = data.images.localized;
 
-        // Full Report Link
+        // Full Report & Treatments Links
         if (btnFullReport && data.id) {
             btnFullReport.href = `/results/${data.id}`;
         }
+        if (btnBrowseTreatments && pred.class) {
+            btnBrowseTreatments.href = `/treatments?disease=${encodeURIComponent(pred.class)}`;
+        }
 
-        // Short Treatment Guideline
+        // Full Structured Treatment Recommendation Rendering
+        const sevLevel = sev.severity_level || 'Healthy';
+        if (resSeverityActionBadge) {
+            resSeverityActionBadge.innerText = `${sevLevel} Tier`;
+        }
+        if (resSeverityAction) {
+            const actions = treat.severity_actions || {};
+            let actionText = actions['Healthy (0%)'] || 'Foliage appears healthy; continue routine crop scouting.';
+            if (sevLevel.includes('Mild')) {
+                actionText = actions['Mild (<10%)'] || actionText;
+            } else if (sevLevel.includes('Moderate')) {
+                actionText = actions['Moderate (10-30%)'] || actionText;
+            } else if (sevLevel.includes('Severe')) {
+                actionText = actions['Severe (>30%)'] || actionText;
+            }
+            resSeverityAction.innerText = actionText;
+        }
+        if (resSymptoms) {
+            resSymptoms.innerText = treat.symptoms || 'No symptoms information available.';
+        }
+        if (resCauses) {
+            resCauses.innerText = treat.causes || 'No cause information available.';
+        }
+        if (resManagementList) {
+            resManagementList.innerHTML = '';
+            (treat.management_practices || []).forEach(practice => {
+                const li = document.createElement('li');
+                li.className = 'mb-1';
+                li.textContent = practice;
+                resManagementList.appendChild(li);
+            });
+        }
+        if (resPreventiveList) {
+            resPreventiveList.innerHTML = '';
+            (treat.preventive_measures || []).forEach(measure => {
+                const li = document.createElement('li');
+                li.className = 'mb-1';
+                li.textContent = measure;
+                resPreventiveList.appendChild(li);
+            });
+        }
         if (resTreatmentShort && treat.general_treatment_guidance) {
             resTreatmentShort.innerText = treat.general_treatment_guidance;
+        }
+        if (resDisclaimer && treat.disclaimer) {
+            resDisclaimer.innerText = `* ${treat.disclaimer}`;
         }
 
         // Populate 8 Intermediate OpenCV Preprocessing Stages

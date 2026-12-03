@@ -253,25 +253,88 @@
                     </div>
 
                     <!-- Action Buttons -->
-                    <div class="d-flex gap-2 mb-3">
+                    <div class="d-flex flex-wrap gap-2 mb-3">
                         <a id="btnFullReport" href="#" class="btn btn-success flex-fill">
-                            <i class="fa-solid fa-file-medical me-1"></i>Full Diagnosis & Treatment Report
+                            <i class="fa-solid fa-file-medical me-1"></i>Full Diagnosis &amp; Report
+                        </a>
+                        <a id="btnBrowseTreatments" href="{{ url_for('treatments') }}" class="btn btn-outline-success">
+                            <i class="fa-solid fa-notes-medical me-1"></i>All Treatments
                         </a>
                         <button class="btn btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#stagesCollapse">
                             <i class="fa-solid fa-layer-group me-1"></i>Inspect 8 CV Stages
                         </button>
                     </div>
 
-                    <!-- Treatment Snapshot Box -->
+                    <!-- Full Disease-Specific Treatment Recommendations Panel -->
                     <div class="treatment-box">
-                        <h6 class="fw-bold text-success mb-2">
-                            <i class="fa-solid fa-prescription me-1"></i>Immediate Agronomic Recommendation
-                        </h6>
-                        <p class="small text-secondary mb-2" id="resTreatmentShort">
-                            Management guidelines will be displayed here.
-                        </p>
-                        <small class="text-muted fst-italic">
-                            * Verify with certified agricultural extension agents before field pesticide application.
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="fw-bold text-success mb-0">
+                                <i class="fa-solid fa-prescription me-1"></i>Treatment &amp; Management Recommendations
+                            </h6>
+                            <span class="badge bg-emerald-light text-success" id="resSeverityActionBadge">Action Plan</span>
+                        </div>
+
+                        <!-- Severity-Specific Priority Action -->
+                        <div class="p-2 rounded bg-warning bg-opacity-10 border border-warning mb-3 small">
+                            <strong class="text-dark d-block mb-1">
+                                <i class="fa-solid fa-bolt text-warning me-1"></i>Priority Action for Current Severity:
+                            </strong>
+                            <span id="resSeverityAction" class="text-dark">Analyzing severity action...</span>
+                        </div>
+
+                        <!-- Symptoms & Causes -->
+                        <div class="row g-2 mb-3 small">
+                            <div class="col-md-6">
+                                <div class="p-2 bg-light rounded h-100">
+                                    <strong class="text-dark d-block mb-1">
+                                        <i class="fa-solid fa-magnifying-glass text-warning me-1"></i>Symptoms
+                                    </strong>
+                                    <span id="resSymptoms" class="text-secondary">N/A</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-2 bg-light rounded h-100">
+                                    <strong class="text-dark d-block mb-1">
+                                        <i class="fa-solid fa-cloud-rain text-primary me-1"></i>Possible Causes
+                                    </strong>
+                                    <span id="resCauses" class="text-secondary">N/A</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Management Practices & Preventive Measures -->
+                        <div class="row g-2 mb-3 small">
+                            <div class="col-md-6">
+                                <div class="p-2 bg-light rounded h-100">
+                                    <strong class="text-success d-block mb-1">
+                                        <i class="fa-solid fa-list-check me-1"></i>Management Practices
+                                    </strong>
+                                    <ul id="resManagementList" class="text-secondary mb-0 ps-3"></ul>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-2 bg-light rounded h-100">
+                                    <strong class="text-success d-block mb-1">
+                                        <i class="fa-solid fa-shield-virus me-1"></i>Preventive Measures
+                                    </strong>
+                                    <ul id="resPreventiveList" class="text-secondary mb-0 ps-3"></ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- General Treatment Guidance -->
+                        <div class="mb-2 small">
+                            <strong class="text-dark d-block mb-1">
+                                <i class="fa-solid fa-prescription-bottle-medical text-success me-1"></i>General Treatment Guidance:
+                            </strong>
+                            <p class="text-secondary mb-0" id="resTreatmentShort">
+                                Management guidelines will be displayed here.
+                            </p>
+                        </div>
+
+                        <!-- Agronomic Disclaimer -->
+                        <small class="text-muted fst-italic d-block mt-2" id="resDisclaimer">
+                            * Verify pesticide selection and dosage with local agricultural extension experts and product labels.
                         </small>
                     </div>
                 </div>

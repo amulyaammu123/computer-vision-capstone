@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block title %}Treatment Recommendations{% endblock %}
+
+{% block content %}
+<div class="row align-items-center mb-4">
+    <div class="col-md-8">
+        <h2 class="fw-bold text-dark mb-1">
+            <i class="fa-solid fa-notes-medical text-success me-2"></i>Treatment &amp; Management Recommendations
+        </h2>
+        <p class="text-secondary mb-0">Rule-based, disease-specific agronomic guidance, symptoms, causes, and preventive practices.</p>
+    </div>
+    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+        <a href="{{ url_for('detection') }}" class="btn btn-success rounded-pill px-4">
+            <i class="fa-solid fa-camera-retro me-2"></i>Scan a Leaf
+        </a>
+    </div>
+</div>
+
+<!-- Compliance Disclaimer -->
+<div class="alert alert-warning border-warning d-flex align-items-center gap-3 mb-4">
+    <i class="fa-solid fa-triangle-exclamation text-warning fs-4"></i>
+    <div class="small">
+        <strong>Agronomic Safety Notice:</strong> Recommendations below are general agricultural reference guidelines linked to each disease class. No treatment is guaranteed, and chemical dosages are intentionally omitted. Always verify pesticide selection, legal registration, dosage, and pre-harvest intervals (PHI) with local agricultural extension experts and official product labels.
+    </div>
+</div>
+
+<!-- Filter & Search Controls -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-3">
+        <div class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-search text-muted"></i></span>
+                    <input type="text" id="treatmentSearch" class="form-control border-start-0 ps-0" placeholder="Search disease, pathogen, or symptoms...">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <select id="treatmentCropFilter" class="form-select">
+                    <option value="all">All Crops</option>
+                    <option value="tomato">Tomato</option>
+                    <option value="potato">Potato</option>
+                    <option value="bell pepper">Bell Pepper</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select id="treatmentPathogenFilter" class="form-select">
+                    <option value="all">All Conditions</option>
+                    <option value="fungal">Fungal</option>
+                    <option value="oomycete">Oomycete</option>
+                    <option value="bacterial">Bacterial</option>
+                    <option value="none">Healthy Foliage</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Disease Treatment Cards Grid -->
+<div class="row g-4" id="treatmentsGrid">
+    {% for key, item in treatments.items() %}
+    <div class="col-12 treatment-card-wrapper"
+         data-disease="{{ item.display_name | lower }} {{ key | lower }} {{ item.scientific_name | lower }} {{ item.symptoms | lower }}"
+         data-crop="{{ item.crop | lower }}"
+         data-pathogen="{{ item.pathogen_type | lower }}">
+        <div class="agro-card {% if selected_disease == key %}border border-2 border-success shadow{% endif %}" id="card-{{ key }}">
+            <div class="agro-card-header flex-wrap gap-2">
+                <div>
+                    <span class="badge bg-success me-1">{{ item.crop }}</span>
+                    {% if item.pathogen_type == 'None' %}
+                        <span class="badge badge-sev-healthy">Healthy</span>
+                    {% else %}
+                        <span class="badge bg-warning text-dark">{{ item.pathogen_type }}</span>
+                    {% endif %}
+                    <h5 class="agro-card-title mt-2">
+                        {{ item.display_name }}
+                    </h5>
+                    <small class="text-muted"><em>{{ item.scientific_name }}</em></small>
+                </div>
+                <a href="{{ url_for('detection') }}" class="btn btn-sm btn-outline-success">
+                    <i class="fa-solid fa-microscope me-1"></i>Test Leaf
+                </a>
+            </div>
+
+            <div class="card-body p-4">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded h-100">
+                            <h6 class="fw-bold text-dark mb-2">
+                                <i class="fa-solid fa-magnifying-glass text-warning me-2"></i>Symptoms
+                            </h6>
+                            <p class="small text-secondary mb-0">{{ item.symptoms }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded h-100">
+                            <h6 class="fw-bold text-dark mb-2">
+                                <i class="fa-solid fa-cloud-rain text-primary me-2"></i>Possible Causes
+                            </h6>
+                            <p class="small text-secondary mb-0">{{ item.causes }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded h-100">
+                            <h6 class="fw-bold text-success mb-2">
+                                <i class="fa-solid fa-list-check me-2"></i>Recommended Management Practices
+                            </h6>
+                            <ul class="small text-secondary mb-0 ps-3">
+                                {% for practice in item.management_practices %}
+                                    <li class="mb-1">{{ practice }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded h-100">
+                            <h6 class="fw-bold text-success mb-2">
+                                <i class="fa-solid fa-shield-virus me-2"></i>Preventive Measures
+                            </h6>
+                            <ul class="small text-secondary mb-0 ps-3">
+                                {% for measure in item.preventive_measures %}
+                                    <li class="mb-1">{{ measure }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- General Guidance & Severity Tiers -->
+                <div class="treatment-box mb-3">
+                    <h6 class="fw-bold text-success mb-1">
+                        <i class="fa-solid fa-prescription-bottle-medical me-1"></i>General Treatment Guidance
+                    </h6>
+                    <p class="small text-secondary mb-0">{{ item.general_treatment_guidance }}</p>
+                </div>
+
+                {% if item.severity_actions %}
+                <div class="row g-2 mb-2">
+                    {% for tier, action in item.severity_actions.items() %}
+                    <div class="col-md-4">
+                        <div class="p-2 border rounded bg-white h-100 small">
+                            <strong class="d-block text-dark mb-1">{{ tier }}</strong>
+                            <span class="text-muted">{{ action }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="text-muted fst-italic mt-2" style="font-size: 0.78rem;">
+                    <i class="fa-solid fa-circle-info me-1 text-warning"></i>{{ item.disclaimer }}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.getElementById('treatmentSearch');
+    const cropFilter = document.getElementById('treatmentCropFilter');
+    const pathogenFilter = document.getElementById('treatmentPathogenFilter');
+    const cards = document.querySelectorAll('.treatment-card-wrapper');
+
+    function filterTreatments() {
+        const q = (searchInput.value || '').toLowerCase().trim();
+        const crop = cropFilter.value.toLowerCase();
+        const pathogen = pathogenFilter.value.toLowerCase();
+
+        cards.forEach(card => {
+            const text = card.getAttribute('data-disease') || '';
+            const cardCrop = card.getAttribute('data-crop') || '';
+            const cardPathogen = card.getAttribute('data-pathogen') || '';
+
+            const matchQ = q === '' || text.includes(q);
+            const matchCrop = crop === 'all' || cardCrop === crop;
+            const matchPathogen = pathogen === 'all' || cardPathogen.includes(pathogen);
+
+            card.style.display = (matchQ && matchCrop && matchPathogen) ? '' : 'none';
+        });
+    }
+
+    if (searchInput) searchInput.addEventListener('input', filterTreatments);
+    if (cropFilter) cropFilter.addEventListener('change', filterTreatments);
+    if (pathogenFilter) pathogenFilter.addEventListener('change', filterTreatments);
+
+    const selected = "{{ selected_disease }}";
+    if (selected) {
+        const target = document.getElementById('card-' + selected);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+});
+</script>
+{% endblock %}

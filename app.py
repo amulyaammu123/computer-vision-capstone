@@ -204,6 +204,13 @@ def performance():
     return render_template('performance.html', metrics=metrics)
 
 
+@app.route('/treatments')
+def treatments():
+    """Treatment Recommendations: Interactive disease-specific agronomic guidance hub."""
+    selected_disease = request.args.get('disease', '')
+    return render_template('treatments.html', treatments=TREATMENTS_DATA, selected_disease=selected_disease)
+
+
 # ==========================================
 # REST API ROUTES
 # ==========================================
@@ -249,10 +256,11 @@ def predict_endpoint():
     crop_type = get_crop_type(predicted_class)
     
     # 4. Run Disease Localization & Severity Estimation
-    # Configurable severity thresholds from request (or defaults)
+    # Configurable severity thresholds from JSON or form request (or defaults)
+    req_json = request.get_json(silent=True) if request.is_json else {}
     thresholds = {
-        'mild': float(request.form.get('threshold_mild', 10.0)),
-        'moderate': float(request.form.get('threshold_moderate', 30.0))
+        'mild': float((req_json.get('threshold_mild') if req_json else None) or request.form.get('threshold_mild', 10.0)),
+        'moderate': float((req_json.get('threshold_moderate') if req_json else None) or request.form.get('threshold_moderate', 30.0))
     }
     
     sev_res = estimate_disease_severity(img, predicted_class=predicted_class, thresholds=thresholds)

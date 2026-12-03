@@ -148,8 +148,13 @@ class TestPlantDiseaseSystem(unittest.TestCase):
         # 4. Performance
         r4 = self.client.get('/performance')
         self.assertEqual(r4.status_code, 200)
-        
-        # 5. API Recommend
+
+        # 5. Treatments Page
+        r_treat = self.client.get('/treatments')
+        self.assertEqual(r_treat.status_code, 200)
+        self.assertIn(b'Treatment', r_treat.data)
+
+        # 6. API Recommend
         r5 = self.client.get('/recommend?disease=Tomato___Early_blight')
         self.assertEqual(r5.status_code, 200)
         res_data = r5.get_json()
